@@ -1,0 +1,28 @@
+# GitHub switches off scheduled jobs in a public repo after 60 days with no commits.
+# That would silently stop supabase-keepalive.yml. This job makes one tiny commit
+# a month (updates .github/last-activity.txt) so the 60-day count keeps restarting.
+# Added 9 Dec 2026. Safe to delete if the site gets regular code changes.
+name: Repo keep-alive
+
+on:
+  schedule:
+    - cron: '23 2 1 * *'   # 1st of each month, 02:23 UTC
+  workflow_dispatch:       # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Commit a date stamp
+        run: |
+          set -euo pipefail
+          date -u '+%Y-%m-%d %H:%M UTC' > .github/last-activity.txt
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .github/last-activity.txt
+          git commit -m 'Monthly keep-alive (stops GitHub pausing scheduled jobs)'
+          git push
