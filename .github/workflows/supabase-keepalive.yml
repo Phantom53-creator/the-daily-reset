@@ -1,13 +1,13 @@
 # Keeps the free-plan Supabase project from auto-pausing (it pauses after ~7 idle days;
 # while paused, sign-ups, reviews and premium login silently fail).
-# Runs daily on GitHub's servers — nothing to do with the cPanel host.
+# Runs every 4 hours on GitHub's servers (once a day was not enough: paused 5 Dec 2026) — nothing to do with the cPanel host.
 # Reads the project URL + publishable key from access.js (public by design) so there is
 # one source of truth. A non-200 reply fails the run, and GitHub emails the repo owner.
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '17 3 * * *'   # 03:17 UTC daily
+    - cron: '17 */4 * * *'   # every 4 hours, at :17 past (UTC)
   workflow_dispatch:        # lets you run it by hand from the Actions tab
 
 permissions:
